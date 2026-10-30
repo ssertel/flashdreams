@@ -1589,13 +1589,18 @@ def test_scripted_game_runs_through_runtime_with_all_views_and_aligned_telemetry
             self.path = path
             encoded[path.stem] = []
 
-        def write(self, frames):
-            encoded[self.path.stem].extend(frames.copy())
+        def open(self, desc):
+            pass
+
+        def write(self, result):
+            encoded[self.path.stem].extend(
+                result.read_output().permute(0, 2, 3, 1).numpy().copy()
+            )
 
         def close(self):
             pass
 
-    monkeypatch.setattr("crazy_robotaxi.debug_capture.Mp4Encoder", Encoder)
+    monkeypatch.setattr("crazy_robotaxi.debug_capture.WebmClientWindow", Encoder)
 
     def generate(**kwargs):
         # Deliberately slower than a chunk: inputs must still arrive while busy.
@@ -1756,8 +1761,8 @@ def test_live_debug_respects_ui_selection_and_runtime_input(
 ) -> None:
     from crazy_robotaxi.debug import (
         DEBUG_METADATA_KEY,
-        RobotaxiLiveDebugUILoop,
         RobotaxiDebugUILoop,
+        RobotaxiLiveDebugUILoop,
     )
 
     app = _application()
